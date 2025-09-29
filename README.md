@@ -105,4 +105,18 @@ Wallet
 - `cd src/wallet && npm install && npm run dev`
 - Generates keys, signs transactions, views balance/mempool, and produces blocks.
 
+Releases
+--------
+
+- Tag a version to trigger release: `git tag v0.1.0 && git push origin v0.1.0`
+- GitHub Actions builds CLI binaries (Windows/Linux/macOS) and attaches to the Release.
+
+Rate Limiting & Persistence
+---------------------------
+- CORS allowlist: set `ALLOWED_ORIGINS` env (comma-separated origins). `*` allows all.
+- API keys: set `API_KEYS` env (comma-separated). Use `X-API-Key` header.
+
+- API rate limit: 120 req/min/window (tune in `src/api/src/index.ts`)
+- Balances/nonces persisted to `data/*.json` with crash-safe writes.
+
 

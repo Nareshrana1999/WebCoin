@@ -1,7 +1,70 @@
+# Build artifacts
 target/
-node_modules/
+**/target/
+**/*.rs.bk
+
+# Node.js
 dist/
+node_modules/
+.npm
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
+
+# Logs
 *.log
+logs/
+**/*.log
 
+# Environment files
+.env
+.env.*
+!.env.example
 
+# Local development
+data/
+**/data/
+**/data-*/
+
+# Test coverage
+coverage/
+**/coverage/
+*.profraw
+
+# Binaries
+**/bin/
+**/*.exe
+**/*.so
+**/*.dll
+**/*.dylib
+
+# Test artifacts
+**/*.log
+**/test-results/
+
+# Docker
+.docker/
+**/docker-compose.override.yml
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor directories and files
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -7,51 +7,62 @@ import { getNextNonce, commitNonce } from './nonces';
 import { addToMempool, drainMempool, getMempoolSize } from './mempool';
 import { spawn } from 'child_process';
 import { initChainStorage, addBlock, getTip, getBlockByHeight, getBlockByHash, getBlocks } from './chain';
+import { loadState } from './state';
+import rateLimit from 'express-rate-limit';
+import { requireApiKey } from './apikey';
 
 const app = express();
-app.use(cors());
+const allowed = (process.env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim()).filter(Boolean);
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowed.includes('*') || allowed.includes(origin)) return callback(null, true);
+    return callback(new Error('Not allowed by CORS'));
+  }
+}));
 app.use(express.json());
+app.use(rateLimit({ windowMs: 60_000, max: 120 }));
 initChainStorage();
+loadState();
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'webcoin-api' });
 });
 
-app.get('/balance/:addr', (req, res) => {
+app.get('/balance/:addr', requireApiKey, (req, res) => {
   const addr = String(req.params.addr);
   return res.json({ address: addr, balance: getBalance(addr) });
 });
 
-app.get('/nonce/:addr', (req, res) => {
+app.get('/nonce/:addr', requireApiKey, (req, res) => {
   const addr = String(req.params.addr);
   return res.json({ address: addr, nextNonce: getNextNonce(addr) });
 });
 
-app.get('/mempool', (_req, res) => {
+app.get('/mempool', requireApiKey, (_req, res) => {
   res.json({ size: getMempoolSize() });
 });
 
-app.get('/chain/tip', (_req, res) => {
+app.get('/chain/tip', requireApiKey, (_req, res) => {
   const tip = getTip();
   if (!tip) return res.status(404).json({ error: 'no_blocks' });
   res.json(tip);
 });
 
-app.get('/block/height/:h', (req, res) => {
+app.get('/block/height/:h', requireApiKey, (req, res) => {
   const h = Number(req.params.h);
   const b = getBlockByHeight(h);
   if (!b) return res.status(404).json({ error: 'not_found' });
   res.json(b);
 });
 
-app.get('/block/hash/:hash', (req, res) => {
+app.get('/block/hash/:hash', requireApiKey, (req, res) => {
   const hash = String(req.params.hash);
   const b = getBlockByHash(hash);
   if (!b) return res.status(404).json({ error: 'not_found' });
   res.json(b);
 });
 
-app.get('/blocks', (req, res) => {
+app.get('/blocks', requireApiKey, (req, res) => {
   const offset = Number(req.query.offset ?? 0);
   const limit = Number(req.query.limit ?? 20);
   return res.json(getBlocks(offset, limit));
@@ -66,7 +77,7 @@ const TransferSchema = z.object({
   public_key: z.string().regex(/^[0-9a-fA-F]+$/).optional(),
 });
 
-app.post('/transfer', async (req, res) => {
+app.post('/transfer', requireApiKey, async (req, res) => {
   const parse = TransferSchema.safeParse(req.body);
   if (!parse.success) {
     return res.status(400).json({ error: 'invalid_request', details: parse.error.format() });
@@ -91,7 +102,7 @@ app.post('/transfer', async (req, res) => {
   res.json({ accepted: true, txHash: result.txHash, balances: { from: getBalance(payload.from), to: getBalance(payload.to) } });
 });
 
-app.post('/produce-block', async (_req, res) => {
+app.post('/produce-block', requireApiKey, async (_req, res) => {
   const txs = drainMempool(100);
   const tip = getTip();
   const parent_hash = tip ? tip.hash : '0x00';

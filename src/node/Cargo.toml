@@ -1,0 +1,54 @@
+[package]
+name = "webcoin-node"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+description = "WebCoin Node - A full node implementation of the WebCoin blockchain"
+authors = ["WebCoin Team"]
+repository = "https://github.com/yourusername/webcoin"
+readme = "README.md"
+
+[[bin]]
+name = "webcoin-node"
+path = "src/main.rs"
+
+[dependencies]
+webcoin-core = { path = "../core" }
+
+# CLI
+clap = { version = "4.0", features = ["derive"] }
+
+# Async runtime
+tokio = { version = "1.0", features = ["full"] }
+
+# Logging
+env_logger = "0.10"
+log = "0.4"
+pretty_env_logger = "0.5"
+
+# Networking
+libp2p = { version = "0.50", default-features = false, features = [
+    "tcp-tokio",
+    "mplex/mplex-ipc-0.1.0",
+    "yamux",
+    "noise",
+    "dns",
+    "websocket/async-std",
+    "mdns",
+    "kad/k-bucket-array",
+    "kad/auto-nat",
+    "floodsub",
+] }
+
+# Utilities
+hex = "0.4"
+serde_json = "1.0"
+anyhow = "1.0"
+thiserror = "1.0"
+futures = "0.3"
+async-trait = "0.1"
+
+[dev-dependencies]
+tempfile = "3.3"

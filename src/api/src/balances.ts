@@ -1,4 +1,5 @@
-const balances = new Map<string, bigint>();
+import { getBalanceMap, saveBalances } from './state';
+const balances = getBalanceMap();
 
 export function getBalance(address: string): string {
   const v = balances.get(address) ?? 0n;
@@ -8,17 +9,19 @@ export function getBalance(address: string): string {
 export function credit(address: string, amount: bigint): void {
   const cur = balances.get(address) ?? 0n;
   balances.set(address, cur + amount);
+  saveBalances();
 }
 
 export function debit(address: string, amount: bigint): boolean {
   const cur = balances.get(address) ?? 0n;
   if (cur < amount) return false;
   balances.set(address, cur - amount);
+  saveBalances();
   return true;
 }
 
 // Seed some demo balances
-credit('alice', 1_000_000n);
-credit('bob', 0n);
+if (!balances.has('alice')) credit('alice', 1_000_000n);
+if (!balances.has('bob')) credit('bob', 0n);
 
 

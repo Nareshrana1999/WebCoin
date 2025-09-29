@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  webcoin-node-1:
+    build:
+      context: ..
+      dockerfile: ./Dockerfile
+      target: webcoin-node
+    container_name: webcoin-node-1
+    restart: unless-stopped
+    ports:
+      - "26656-26657:26656-26657"  # P2P and RPC ports
+      - "8545:8545"                # JSON-RPC
+      - "8546:8546"                # WebSocket
+    volumes:
+      - ./data:/webcoin/data
+      - ./config.toml:/webcoin/config.toml
+    environment:
+      - RUST_LOG=info
+      - WEBCOIN_HOME=/webcoin/data
+    command: ["start", "--home", "/webcoin/data"]
+    networks:
+      - webcoin-net
+
+  # Add more nodes as needed
+  webcoin-node-2:
+    build:
+      context: ..
+      dockerfile: ./Dockerfile
+      target: webcoin-node
+    container_name: webcoin-node-2
+    restart: unless-stopped
+    ports:
+      - "26658-26659:26656-26657"
+    volumes:
+      - ./data2:/webcoin/data
+      - ./config.toml:/webcoin/config.toml
+    environment:
+      - RUST_LOG=info
+      - WEBCOIN_HOME=/webcoin/data
+    command: ["start", "--home", "/webcoin/data", "--p2p.persistent_peers=webcoin-node-1@webcoin-node-1:26656"]
+    depends_on:
+      - webcoin-node-1
+    networks:
+      - webcoin-net
+
+  # Faucet service
+  faucet:
+    build:
+      context: ..
+      dockerfile: ./Dockerfile
+      target: webcoin-faucet
+    container_name: webcoin-faucet
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - RPC_URL=http://webcoin-node-1:26657
+      - FAUCET_ADDRESS=0x7e5f4552091a69125d5dfcb7b8c2659029395bdf
+      - FAUCET_PRIVATE_KEY=0x2b5ad5c4795c026514f8317c7a215e218dccd6cf
+      - CHAIN_ID=webcoin-testnet-1
+      - DENOM=aweb
+      - AMOUNT=1000000  # 1 WEB
+      - PORT=8080
+    depends_on:
+      - webcoin-node-1
+    networks:
+      - webcoin-net
+
+  # Block explorer (optional)
+  explorer:
+    image: alethio/ethereum-lite-explorer:latest
+    container_name: webcoin-explorer
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      - API_URL=http://webcoin-node-1:8545
+      - WS_URL=ws://webcoin-node-1:8546
+      - NETWORK_NAME="WebCoin Testnet"
+    depends_on:
+      - webcoin-node-1
+    networks:
+      - webcoin-net
+
+networks:
+  webcoin-net:
+    driver: bridge

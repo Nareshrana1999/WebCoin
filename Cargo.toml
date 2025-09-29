@@ -1,0 +1,9 @@
+[workspace]
+members = [
+    "src/core",
+    "src/cli",
+]
+
+resolver = "2"
+
+

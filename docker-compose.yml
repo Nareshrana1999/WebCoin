@@ -1,0 +1,23 @@
+services:
+  cli:
+    build:
+      context: .
+      dockerfile: Dockerfile.cli
+    image: webcoin/cli:local
+  api:
+    build:
+      context: src/api
+      dockerfile: Dockerfile
+    image: webcoin/api:local
+    environment:
+      - WEB_CLI_BIN=/cli/webcoin-cli
+    ports:
+      - "8080:8080"
+    depends_on:
+      - cli
+    volumes:
+      - cli-bin:/cli
+volumes:
+  cli-bin:
+
+

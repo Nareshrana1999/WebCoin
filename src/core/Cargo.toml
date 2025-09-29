@@ -1,0 +1,21 @@
+[package]
+name = "webcoin-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "webcoin_core"
+path = "src/lib.rs"
+
+[dependencies]
+sha2 = "0.10"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+time = { version = "0.3", features = ["macros"] }
+hex = "0.4"
+ed25519-dalek = { version = "1", default-features = false, features = ["std"] }
+rand = "0.8"
+
+

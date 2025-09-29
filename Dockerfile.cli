@@ -1,0 +1,12 @@
+FROM rust:1.80 as builder
+WORKDIR /src
+COPY Cargo.toml ./
+COPY src ./src
+RUN cargo build --release -p webcoin-cli
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+WORKDIR /app
+COPY --from=builder /src/target/release/webcoin-cli /app/webcoin-cli
+ENTRYPOINT ["/app/webcoin-cli"]
+
+
